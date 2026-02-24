@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dragon Cursor Effect</title>
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:black;
+  cursor:none;
+}
+
+canvas{
+  display:block;
+}
+</style>
+</head>
+
+<body>
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let mouse = {
+  x: canvas.width/2,
+  y: canvas.height/2
+};
+
+document.addEventListener("mousemove", function(e){
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+});
+
+class Segment{
+  constructor(x,y){
+    this.x = x;
+    this.y = y;
+  }
+}
+
+let segments = [];
+const totalSegments = 30;
+
+for(let i=0;i<totalSegments;i++){
+  segments.push(new Segment(mouse.x, mouse.y));
+}
+
+function animate(){
+  ctx.fillStyle = "rgba(0,0,0,0.3)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  segments[0].x += (mouse.x - segments[0].x) * 0.3;
+  segments[0].y += (mouse.y - segments[0].y) * 0.3;
+
+  for(let i=1;i<segments.length;i++){
+    segments[i].x += (segments[i-1].x - segments[i].x) * 0.3;
+    segments[i].y += (segments[i-1].y - segments[i].y) * 0.3;
+  }
+
+  for(let i=0;i<segments.length;i++){
+    ctx.beginPath();
+    ctx.arc(segments[i].x, segments[i].y, 8 - i*0.2, 0, Math.PI*2);
+    ctx.fillStyle = `hsl(${i*10},100%,50%)`;
+    ctx.fill();
+  }
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+window.addEventListener("resize", function(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
